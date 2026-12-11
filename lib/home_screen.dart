@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'messages_screen.dart';
 import 'profile_screen.dart';
+import 'workers_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,16 +13,30 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  String _selectedLocation = 'All Locations';
 
-  final List<Widget> _screens = [
-    const HomeFeedView(),
-    const MessagesScreen(),
-  ];
+  void _updateLocation(String location) {
+    setState(() => _selectedLocation = location);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> screens = [
+      HomeFeedView(
+        selectedLocation: _selectedLocation,
+        onLocationChanged: _updateLocation,
+        onOpenWorkers: () => setState(() => _selectedIndex = 3),
+      ),
+      const ProfileScreen(),
+      const MessagesScreen(),
+      WorkersScreen(
+        selectedLocation: _selectedLocation,
+        onLocationChanged: _updateLocation,
+      ),
+    ];
+
     return Scaffold(
-      body: _screens[_selectedIndex],
+      body: screens[_selectedIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           boxShadow: [
@@ -46,8 +61,16 @@ class _HomeScreenState extends State<HomeScreen> {
               label: 'Home',
             ),
             BottomNavigationBarItem(
+              icon: Icon(FontAwesomeIcons.user),
+              label: 'Profile',
+            ),
+            BottomNavigationBarItem(
               icon: Icon(FontAwesomeIcons.message),
               label: 'Messages',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(FontAwesomeIcons.briefcase),
+              label: 'Job',
             ),
           ],
         ),
@@ -64,10 +87,20 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class HomeFeedView extends StatelessWidget {
-  const HomeFeedView({super.key});
+  final String selectedLocation;
+  final ValueChanged<String> onLocationChanged;
+  final VoidCallback onOpenWorkers;
+
+  const HomeFeedView({
+    super.key,
+    required this.selectedLocation,
+    required this.onLocationChanged,
+    required this.onOpenWorkers,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final bool showAll = selectedLocation == 'All Locations';
     return Scaffold(
       appBar: AppBar(
         title: RichText(
@@ -80,17 +113,47 @@ class HomeFeedView extends StatelessWidget {
           ),
         ),
         actions: [
+          InkWell(
+            onTap: () => showLocationSelectorSheet(
+              context,
+              currentLocation: selectedLocation,
+              onSelected: onLocationChanged,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFBFDBFE)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(FontAwesomeIcons.locationDot, size: 12, color: Color(0xFF1955D1)),
+                  const SizedBox(width: 4),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 105),
+                    child: Text(
+                      selectedLocation,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, color: Color(0xFF1955D1), fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           IconButton(
-            icon: const Icon(FontAwesomeIcons.magnifyingGlass, size: 20),
+            icon: const Icon(FontAwesomeIcons.magnifyingGlass, size: 18),
             onPressed: () {},
           ),
           IconButton(
-            icon: const Icon(FontAwesomeIcons.circleUser, size: 24),
+            icon: const Icon(FontAwesomeIcons.circleUser, size: 22),
             onPressed: () {
               Navigator.push(context, MaterialPageRoute(builder: (context) => const ProfileScreen()));
             },
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
         ],
       ),
       body: Center(
@@ -99,37 +162,124 @@ class HomeFeedView extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-          _buildPostCard(
-            context,
-            user: 'Dinakaran Daily',
-            avatarText: 'D',
-            avatarColor: Colors.blue,
-            tag: 'Breaking News',
-            time: '2h ago',
-            content: 'Tamil Nadu updates: Heavy rains expected in coastal districts tomorrow. Stay safe!',
-            imageUrl: 'https://images.unsplash.com/photo-1584483766114-2cea6facdf57?auto=format&fit=crop&q=80&w=400&h=200',
+              InkWell(
+                onTap: () => showLocationSelectorSheet(
+                  context,
+                  currentLocation: selectedLocation,
+                  onSelected: onLocationChanged,
+                ),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5FD),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFDBEAFE)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(FontAwesomeIcons.mapPin, size: 14, color: Color(0xFFEF3D56)),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Showing people in: $selectedLocation',
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                          ),
+                        ],
+                      ),
+                      const Text(
+                        'Change',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF1955D1)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (showAll || selectedLocation == 'T. Nagar, Chennai') ...[
+                _buildPostCard(
+                  context,
+                  user: 'Dinakaran Daily',
+                  avatarText: 'D',
+                  avatarColor: Colors.blue,
+                  tag: 'Breaking News',
+                  location: 'T. Nagar, Chennai',
+                  time: '2h ago',
+                  content: 'Tamil Nadu updates: Heavy rains expected in coastal districts tomorrow. Stay safe!',
+                  imageUrl: 'https://images.unsplash.com/photo-1584483766114-2cea6facdf57?auto=format&fit=crop&q=80&w=400&h=200',
+                ),
+                const SizedBox(height: 16),
+              ],
+              if (showAll || selectedLocation == 'RS Puram, Coimbatore') ...[
+                _buildPostCard(
+                  context,
+                  user: 'Sports Now',
+                  avatarText: 'S',
+                  avatarColor: Colors.green,
+                  tag: 'Sports News',
+                  location: 'RS Puram, Coimbatore',
+                  time: '5h ago',
+                  content: 'Thrilling match tonight! India secures a massive win in the T20 final match. 🏏🔥',
+                  imageUrl: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&q=80&w=400&h=200',
+                ),
+                const SizedBox(height: 16),
+              ],
+              if (showAll || selectedLocation == 'Adyar, Chennai') ...[
+                _buildSuggestionCard(
+                  context,
+                  user: 'Suresh Velan',
+                  avatarText: 'S',
+                  avatarColor: Colors.orange,
+                  mutuals: '5 mutual friends • Adyar, Chennai',
+                ),
+                const SizedBox(height: 16),
+              ],
+              Card(
+                elevation: 0,
+                color: const Color(0xFFEFF6FF),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: const BorderSide(color: Color(0xFFBFDBFE)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Need an Electrician or Plumber?',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'View rated local workers & book instantly.',
+                              style: TextStyle(fontSize: 12, color: Color(0xFF475569)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      ElevatedButton(
+                        onPressed: onOpenWorkers,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1955D1),
+                          foregroundColor: Colors.white,
+                          shape: const StadiumBorder(),
+                        ),
+                        child: const Text('Explore'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 100), // Space for bottom nav
+            ],
           ),
-          const SizedBox(height: 16),
-          _buildPostCard(
-            context,
-            user: 'Sports Now',
-            avatarText: 'S',
-            avatarColor: Colors.green,
-            tag: 'Sports News',
-            time: '5h ago',
-            content: 'Thrilling match tonight! India secures a massive win in the T20 final match. 🏏🔥',
-            imageUrl: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&q=80&w=400&h=200',
-          ),
-          const SizedBox(height: 16),
-          _buildSuggestionCard(
-            context,
-            user: 'Suresh Velan',
-            avatarText: 'S',
-            avatarColor: Colors.orange,
-            mutuals: '5 mutual friends',
-          ),
-          const SizedBox(height: 100), // Space for bottom nav
-        ],
+        ),
       ),
     );
   }
@@ -139,6 +289,7 @@ class HomeFeedView extends StatelessWidget {
     required String avatarText,
     required Color avatarColor,
     required String tag,
+    required String location,
     required String time,
     required String content,
     String? imageUrl,
@@ -157,7 +308,27 @@ class HomeFeedView extends StatelessWidget {
               backgroundColor: avatarColor.withOpacity(0.1),
               child: Text(avatarText, style: TextStyle(color: avatarColor, fontWeight: FontWeight.bold)),
             ),
-            title: Text(user, style: const TextStyle(fontWeight: FontWeight.bold)),
+            title: Row(
+              children: [
+                Flexible(child: Text(user, style: const TextStyle(fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis)),
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFF6FF),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(FontAwesomeIcons.locationDot, size: 10, color: Color(0xFF1955D1)),
+                      const SizedBox(width: 3),
+                      Text(location, style: const TextStyle(fontSize: 10, color: Color(0xFF1955D1), fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
             subtitle: Text('$time • $tag', style: const TextStyle(fontSize: 12)),
           ),
           Padding(

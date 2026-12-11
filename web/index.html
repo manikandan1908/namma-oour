@@ -2,14 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Namma Oour Prototype - Advanced</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
   <div class="device-frame">
+    <div id="toast-banner" class="toast-banner"><i class="fa-solid fa-circle-check" style="color:#10b981;"></i><span id="toast-text">Done!</span></div>
     <!-- Login Screen -->
     <div id="login-screen" class="screen active">
       <div class="login-container">
@@ -62,24 +66,37 @@
     <div id="home-screen" class="screen with-nav">
       <div class="app-bar">
         <h2 class="title-logo">Namma <span class="accent-text">Oour</span></h2>
-        <div class="app-actions">
+        <div class="app-actions" style="gap:10px;">
+          <button class="location-pill" onclick="openLocationModal()" title="Select Location">
+            <i class="fa-solid fa-location-dot"></i>
+            <span class="active-location-label">All Locations</span>
+            <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
+          </button>
           <i class="fa-solid fa-magnifying-glass" onclick="toggleSearch()" title="Search"></i>
           <i class="fa-solid fa-circle-user fa-lg" onclick="showScreen('profile-screen')" title="Profile"></i>
         </div>
       </div>
 
       <div id="search-bar-container" class="search-bar-container" style="display:none; position:relative;">
-          <input type="text" id="global-search-input" oninput="handleSearch()" placeholder="Find friends, posts, videos..." class="search-input">
+          <input type="text" id="global-search-input" oninput="handleSearch()" placeholder="Find friends, posts, workers..." class="search-input">
           <div id="search-results-list" class="search-results-container" style="display:none;"></div>
       </div>
 
       <div class="feed-container" id="feed-container">
+        <div class="location-banner" onclick="openLocationModal()">
+          <div>
+            <i class="fa-solid fa-map-pin" style="color:var(--accent); margin-right:5px;"></i>
+            <b>Showing people in:</b> <span class="active-location-label" style="color:var(--primary); font-weight:700;">All Locations</span>
+          </div>
+          <span style="color:var(--primary); font-weight:700;">Change</span>
+        </div>
+
         <!-- Post 1: General News -->
-        <div class="post-card">
+        <div class="post-card" data-location="T. Nagar, Chennai">
           <div class="post-header">
-            <div class="avatar blue-bg" onclick="openOtherProfile('Dinakaran Daily', 'D', 'blue-bg')">D</div>
-            <div class="post-info" onclick="openOtherProfile('Dinakaran Daily', 'D', 'blue-bg')">
-              <h4>Dinakaran Daily</h4>
+            <div class="avatar blue-bg" onclick="openOtherProfile('Dinakaran Daily', 'D', 'blue-bg', 'T. Nagar, Chennai')">D</div>
+            <div class="post-info" onclick="openOtherProfile('Dinakaran Daily', 'D', 'blue-bg', 'T. Nagar, Chennai')">
+              <h4>Dinakaran Daily <span class="people-loc-tag"><i class="fa-solid fa-location-dot"></i> T. Nagar, Chennai</span></h4>
               <span>2h ago • Breaking News</span>
             </div>
           </div>
@@ -92,11 +109,11 @@
         </div>
 
         <!-- Post 2: Sports News -->
-        <div class="post-card">
+        <div class="post-card" data-location="RS Puram, Coimbatore">
           <div class="post-header">
-            <div class="avatar green-bg" onclick="openOtherProfile('Sports Now', 'S', 'green-bg')">S</div>
-            <div class="post-info" onclick="openOtherProfile('Sports Now', 'S', 'green-bg')">
-              <h4>Sports Now</h4>
+            <div class="avatar green-bg" onclick="openOtherProfile('Sports Now', 'S', 'green-bg', 'RS Puram, Coimbatore')">S</div>
+            <div class="post-info" onclick="openOtherProfile('Sports Now', 'S', 'green-bg', 'RS Puram, Coimbatore')">
+              <h4>Sports Now <span class="people-loc-tag"><i class="fa-solid fa-location-dot"></i> RS Puram, Coimbatore</span></h4>
               <span>5h ago • Sports News</span>
             </div>
           </div>
@@ -109,16 +126,77 @@
         </div>
 
         <!-- Suggestion -->
-        <div class="post-card suggestion-card">
+        <div class="post-card suggestion-card" data-location="Adyar, Chennai">
           <div class="suggestion-info">
-            <div class="avatar orange-bg" onclick="openOtherProfile('Suresh Velan', 'S', 'orange-bg')">S</div>
-            <div onclick="openOtherProfile('Suresh Velan', 'S', 'orange-bg')">
+            <div class="avatar orange-bg" onclick="openOtherProfile('Suresh Velan', 'S', 'orange-bg', 'Adyar, Chennai')">S</div>
+            <div onclick="openOtherProfile('Suresh Velan', 'S', 'orange-bg', 'Adyar, Chennai')">
               <h4>Suresh Velan</h4>
-              <span>5 mutual friends</span>
+              <span>5 mutual friends • <i class="fa-solid fa-location-dot" style="color:var(--primary);"></i> Adyar, Chennai</span>
             </div>
           </div>
           <button class="link-btn" onclick="doLink(this, false)">Link <i class="fa-solid fa-link"></i></button>
         </div>
+
+        <!-- Quick Workers Promo Card -->
+        <div class="post-card" style="background:linear-gradient(135deg,#eff6ff,#ffffff); border:1px solid #bfdbfe;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <h4 style="font-size:15px; color:#1e293b; margin-bottom:4px;"><i class="fa-solid fa-screwdriver-wrench" style="color:var(--primary);"></i> Need an Electrician or Plumber?</h4>
+              <p style="font-size:12px; color:#475569;">Check verified local workers with ratings &amp; instant booking.</p>
+            </div>
+            <button class="link-btn" style="white-space:nowrap;" onclick="navTo('workers-screen')">Explore</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workers / Job Screen -->
+    <div id="workers-screen" class="screen with-nav">
+      <div class="app-bar border-bottom">
+        <div>
+          <h2 style="font-size:20px;">Jobs &amp; Workers</h2>
+        </div>
+        <div class="app-actions" style="gap:8px;">
+          <button class="location-pill" onclick="openLocationModal()" title="Filter by location">
+            <i class="fa-solid fa-location-dot"></i>
+            <span class="active-location-label">All Locations</span>
+            <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
+          </button>
+          <button class="bookings-pill-btn" onclick="openMyBookingsModal()" title="My Bookings">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span id="bookings-count-badge">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="workers-toolbar">
+        <input type="text" id="worker-search-input" class="search-input" oninput="renderWorkers()" placeholder="Search electrician, plumber, name or area...">
+        <div class="category-scroll" id="worker-categories">
+          <button class="cat-chip active" onclick="selectWorkerCategory('All', this)"><i class="fa-solid fa-border-all"></i> All</button>
+          <button class="cat-chip" onclick="selectWorkerCategory('Electrician', this)"><i class="fa-solid fa-bolt"></i> Electrician</button>
+          <button class="cat-chip" onclick="selectWorkerCategory('Plumber', this)"><i class="fa-solid fa-faucet-drip"></i> Plumber</button>
+          <button class="cat-chip" onclick="selectWorkerCategory('Carpenter', this)"><i class="fa-solid fa-hammer"></i> Carpenter</button>
+          <button class="cat-chip" onclick="selectWorkerCategory('AC Mechanic', this)"><i class="fa-solid fa-snowflake"></i> AC Tech</button>
+        </div>
+      </div>
+
+      <div class="feed-container" id="workers-list" style="padding-top:12px;"></div>
+    </div>
+
+    <!-- Worker Details Screen -->
+    <div id="worker-detail-screen" class="screen">
+      <div class="app-bar border-bottom" style="padding: 40px 15px 15px;">
+        <div class="app-actions">
+          <i class="fa-solid fa-arrow-left fa-lg" onclick="showScreen('workers-screen')"></i>
+          <h3 style="margin-left: 15px; display: inline; font-size: 20px;">Worker Details</h3>
+        </div>
+        <div id="detail-rating-pill" class="rating-badge"><i class="fa-solid fa-star"></i> 4.9</div>
+      </div>
+      <div class="feed-container" style="padding: 0 0 95px; background:#f1f5f9;" id="worker-detail-content">
+      </div>
+      <div class="detail-sticky-bar">
+        <button class="btn-outline" id="detail-message-btn"><i class="fa-solid fa-message"></i> Message</button>
+        <button class="btn-book" id="detail-book-btn"><i class="fa-solid fa-calendar-check"></i> Book Now</button>
       </div>
     </div>
 
@@ -217,6 +295,7 @@
             </div>
             <h2 class="profile-name"><span id="profile-main-name">User Name</span></h2>
             <p class="profile-stats">9 Linked People • 5 posts</p>
+            <p class="profile-location"><i class="fa-solid fa-location-dot" style="color:var(--primary);"></i> <span id="profile-location-text">T. Nagar, Chennai</span></p>
             <p id="profile-bio" style="font-size:15px; margin-bottom:15px; color:#475569; display:none; line-height:1.4;"></p>
             <div class="profile-action-btns">
                <button class="add-story-btn" onclick="alert('Opening Story Camera... 📸')"><i class="fa-solid fa-plus"></i> Add to story</button>
@@ -264,6 +343,7 @@
             </div>
             <h2 class="profile-name"><span id="other-main-name">Other User</span></h2>
             <p class="profile-stats">22 Linked People • 12 posts</p>
+            <p class="profile-location"><i class="fa-solid fa-location-dot" style="color:var(--primary);"></i> <span id="other-location-text">Chennai</span></p>
             <div class="profile-action-btns" style="margin-top:10px;">
                <button class="add-story-btn" id="other-link-btn" onclick="doLink(this, false)"><i class="fa-solid fa-link"></i> Link</button>
                <button class="edit-profile-btn" onclick="openChat(document.getElementById('other-main-name').innerText, document.getElementById('other-profile-pic').innerText, document.getElementById('other-profile-pic').classList[1])"><i class="fa-solid fa-message"></i> Message</button>
@@ -305,6 +385,10 @@
             <h5 class="settings-title">Bio</h5>
             <textarea id="edit-bio-input" class="search-input" placeholder="Add a short bio..." style="border:none; border-bottom:1px solid #cbd5e1; border-radius:0; background:transparent; resize:none; font-family:inherit; font-size:16px; padding:10px 0; min-height:60px;"></textarea>
          </div>
+         <div class="settings-group">
+            <h5 class="settings-title">Location</h5>
+            <input type="text" id="edit-location-input" class="search-input" value="T. Nagar, Chennai" placeholder="Your city or area..." style="border:none; border-bottom:1px solid #cbd5e1; border-radius:0; background:transparent;">
+         </div>
       </div>
     </div>
 
@@ -341,11 +425,17 @@
       <div class="nav-item active" id="nav-btn-home" onclick="navTo('home-screen')">
         <i class="fa-solid fa-house"></i><span>Home</span>
       </div>
+      <div class="nav-item" id="nav-btn-location" onclick="openLocationModal()">
+        <i class="fa-solid fa-location-dot"></i><span>Location</span>
+      </div>
       <div class="nav-item center-post" onclick="openCreatePostModal()">
         <div class="center-add-btn"><i class="fa-solid fa-plus fa-lg"></i></div>
       </div>
       <div class="nav-item" id="nav-btn-messages" onclick="navTo('messages-screen')">
         <i class="fa-solid fa-message"></i><span>Messages</span>
+      </div>
+      <div class="nav-item" id="nav-btn-workers" onclick="navTo('workers-screen')">
+        <i class="fa-solid fa-briefcase"></i><span>Job</span>
       </div>
     </div>
 
@@ -429,6 +519,63 @@
      </div>
   </div>
 
-  <script src="script.js"></script>
+  <!-- Location Selection Modal -->
+  <div id="location-modal" class="modal-overlay" style="display:none;" onclick="if(event.target === this) closeLocationModal()">
+    <div class="comment-bottom-sheet" style="height: 68%;">
+      <div class="comment-header">
+        <h4><i class="fa-solid fa-location-dot" style="color:var(--primary); margin-right:6px;"></i> Select Location</h4>
+        <i class="fa-solid fa-xmark" onclick="closeLocationModal()"></i>
+      </div>
+      <div class="sheet-body" id="location-options-list"></div>
+    </div>
+  </div>
+
+  <!-- Worker Booking Modal -->
+  <div id="booking-modal" class="modal-overlay" style="display:none;" onclick="if(event.target === this) closeBookingModal()">
+    <div class="comment-bottom-sheet" style="height: 78%;">
+      <div class="comment-header">
+        <h4><i class="fa-solid fa-calendar-check" style="color:var(--primary); margin-right:6px;"></i> Book Worker</h4>
+        <i class="fa-solid fa-xmark" onclick="closeBookingModal()"></i>
+      </div>
+      <div class="sheet-body">
+        <div id="booking-worker-summary" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; display:flex; align-items:center; gap:10px;"></div>
+
+        <label class="booking-form-label">Work / Problem Description</label>
+        <input type="text" id="booking-issue" class="search-input" placeholder="e.g., Fan repair, tap leakage, MCB trip...">
+
+        <label class="booking-form-label">Preferred Date</label>
+        <input type="date" id="booking-date" class="search-input">
+
+        <label class="booking-form-label">Time Slot</label>
+        <div class="slot-grid" id="booking-slots">
+          <div class="slot-chip active" onclick="selectBookingSlot(this, '09:00 AM - 11:00 AM')">09:00 AM - 11:00 AM</div>
+          <div class="slot-chip" onclick="selectBookingSlot(this, '11:00 AM - 01:00 PM')">11:00 AM - 01:00 PM</div>
+          <div class="slot-chip" onclick="selectBookingSlot(this, '02:00 PM - 04:00 PM')">02:00 PM - 04:00 PM</div>
+          <div class="slot-chip" onclick="selectBookingSlot(this, '04:00 PM - 06:00 PM')">04:00 PM - 06:00 PM</div>
+        </div>
+
+        <label class="booking-form-label">Your Service Location</label>
+        <input type="text" id="booking-address" class="search-input" placeholder="Door No, Street, Area...">
+
+        <label class="booking-form-label">Contact Phone</label>
+        <input type="tel" id="booking-phone" class="search-input" placeholder="+91 98765 43210">
+
+        <button class="primary-btn accent-bg" style="width:100%; margin-top:16px;" onclick="confirmBooking()">Confirm Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Bookings Modal -->
+  <div id="my-bookings-modal" class="modal-overlay" style="display:none;" onclick="if(event.target === this) closeMyBookingsModal()">
+    <div class="comment-bottom-sheet" style="height: 68%;">
+      <div class="comment-header">
+        <h4><i class="fa-solid fa-clipboard-list" style="color:var(--primary); margin-right:6px;"></i> My Bookings</h4>
+        <i class="fa-solid fa-xmark" onclick="closeMyBookingsModal()"></i>
+      </div>
+      <div class="sheet-body" id="my-bookings-list"></div>
+    </div>
+  </div>
+
+  <script src="script.js?v=2"></script>
 </body>
 </html>

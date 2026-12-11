@@ -70,7 +70,19 @@ class ProfileScreen extends StatelessWidget {
                   '9 Linked People • 5 posts',
                   style: TextStyle(color: Color(0xFF64748B)),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 6),
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(FontAwesomeIcons.locationDot, size: 13, color: Color(0xFF1955D1)),
+                    SizedBox(width: 5),
+                    Text(
+                      'T. Nagar, Chennai',
+                      style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
