@@ -28,7 +28,7 @@ jobs:
           cache: true
 
       - name: Prepare Android project
-        run: flutter create --platforms=android .
+        run: flutter create --platforms=android --project-name namma_oour .
 
       - name: Get dependencies
         run: flutter pub get
